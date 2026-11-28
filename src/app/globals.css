@@ -497,8 +497,27 @@
   animation: hero-settle 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
+/* --------------------------------------------------- intro-circle float
+   A slow vertical breathing on the feathered collage so it never reads as a
+   static image. Each circle sets its own amplitude, duration and delay, so the
+   group drifts out of sync. Parallax is written to the inner element, so this
+   float (on the outer wrapper) composes with it rather than being overwritten. */
+@keyframes bubble-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * var(--float-amp, 10px)));
+  }
+}
+.bubble-float {
+  animation: bubble-float var(--float-dur, 6s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-settle {
+  .hero-settle,
+  .bubble-float {
     animation: none;
   }
   [data-reveal] {
