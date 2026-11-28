@@ -11,16 +11,12 @@ export default function IntroCircles() {
     <section className="relative box-border min-h-[140vh] overflow-hidden bg-cream px-[var(--section-x)] py-[clamp(110px,14vw,180px)] text-matcha-deep">
       <div data-reveal className="t-statement relative z-1 max-w-[1000px]">
         there is plenty of sweet on the counter and a delicious drink in your glass.
-        <br />
-        the workshops are fun and the conversations run long.
-        <br />
-        <span className="italic">come by, we&apos;d love to have you.</span>
       </div>
 
-      {INTRO_CIRCLES.map((c) => (
+      {INTRO_CIRCLES.map((c, i) => (
         <div
           key={c.src + c.left}
-          className="absolute aspect-square"
+          className="bubble-float absolute aspect-square"
           style={
             {
               '--left': c.left,
@@ -32,6 +28,12 @@ export default function IntroCircles() {
               left: 'min(var(--left), calc(100% - var(--size) - 12px))',
               width: 'min(var(--size), calc(100% - 24px))',
               top: c.top,
+              // A slow, unsynced breathing float so the collage never sits dead
+              // still. The parallax transform lives on the inner element, so this
+              // one composes with it instead of fighting it.
+              '--float-amp': `${9 + (i % 3) * 3}px`,
+              '--float-dur': `${6 + (i % 4) * 0.9}s`,
+              '--float-delay': `${(i * 0.8).toFixed(1)}s`,
             } as React.CSSProperties
           }
         >
