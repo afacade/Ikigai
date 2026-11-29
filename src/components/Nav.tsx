@@ -110,15 +110,24 @@ export default function Nav() {
       >
         <div className="hidden flex-wrap gap-x-9 gap-y-2 sm:flex">{LINKS.map(link)}</div>
 
-        {/* Not "menu": the site deliberately has no food menu on it. */}
+        {/* The menu trigger. Drawn in the nav's own thin stroke so it inherits
+            the three nav colour states through currentColor. */}
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          className="t-nav-link cursor-pointer text-[14px] sm:hidden"
+          aria-label="Open menu"
+          className="-ml-2 cursor-pointer p-2 sm:hidden"
         >
-          index
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="block">
+            <path
+              d="M4 7.5h16M4 12h16M4 16.5h16"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </button>
 
         <Link href="/" aria-label="ikigai tea bar, home" className="no-underline">
