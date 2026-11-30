@@ -56,6 +56,24 @@ export interface Drink {
   note: string;
 }
 
+/** A drink in the home-page carousel: photo, name and the menu copy, no price. */
+export interface FeaturedDrink {
+  /** First line of the name, set upright: 'iced matcha'. */
+  name: string;
+  /** Second line, set in italic: 'coconut cloud'. */
+  accent: string;
+  /** Tracked micro-label under the name: '0.3 l · on ice'. */
+  eyebrow: string;
+  description?: string;
+  /** Small print under the description, e.g. the caffeine note. */
+  note?: string;
+  /** Optional badge: 'popular'. */
+  tag?: string;
+  /** Cut-out-style photo on a white backdrop, 8:9. */
+  src: string;
+  alt: string;
+}
+
 export interface UpcomingEvent {
   /** Day of the month: '18'. */
   day: string;
