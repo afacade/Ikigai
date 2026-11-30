@@ -14,18 +14,18 @@ export const FEATURED_DRINKS: FeaturedDrink[] = [
     name: 'iced matcha',
     accent: 'pumpkin spice banana pudding',
     eyebrow: '0.3 l · on ice',
-    src: '/images/drink-pumpkin-spice.jpg',
+    description:
+      'iced matcha over cold milk, topped with spoonfuls of banana pudding and a dusting of pumpkin spice.',
+    src: '/images/drink-pumpkin-spice.webp',
     alt: 'Iced matcha over milk in a tumbler, topped with scoops of banana pudding dusted with cinnamon.',
   },
   {
     name: 'matcha',
     accent: 'latte',
     eyebrow: 'ceremonial grade',
-    tag: 'popular',
     description:
       'ceremonial, high-quality matcha: first-harvest organic matcha from Kagoshima and Shizuoka.',
-    note: 'high caffeine content (75 mg / 100 ml). not recommended for children or pregnant or breastfeeding women.',
-    src: '/images/drink-matcha-latte.jpg',
+    src: '/images/drink-matcha-latte.webp',
     alt: 'Iced matcha latte in a clear glass, bright green matcha layered over milk and ice.',
   },
   {
@@ -34,7 +34,7 @@ export const FEATURED_DRINKS: FeaturedDrink[] = [
     eyebrow: 'roasted green tea',
     description:
       'hojicha is roasted green tea. it comes from the same plant as matcha, but the leaves are roasted, so it has less caffeine.',
-    src: '/images/drink-hojicha-latte.jpg',
+    src: '/images/drink-hojicha-latte.webp',
     alt: 'Iced hojicha latte in a clear glass, toasty brown tea layered over milk and ice.',
   },
   {
@@ -42,8 +42,7 @@ export const FEATURED_DRINKS: FeaturedDrink[] = [
     accent: 'coconut cloud',
     eyebrow: '0.3 l · on ice',
     description: 'with coconut water and vegan whipped matcha cream.',
-    note: 'high caffeine content (75 mg / 100 ml).',
-    src: '/images/drink-coconut-cloud.jpg',
+    src: '/images/drink-coconut-cloud.webp',
     alt: 'Tall glass of coconut water with a thick layer of whipped matcha cream on top.',
   },
 ];

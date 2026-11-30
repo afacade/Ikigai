@@ -74,3 +74,9 @@ cut the `price` field — the layout holds without it.
   lowercased in the new copy. `kronenstraße` is grammatically wrong in German lower case — it is a
   style choice, so worth saying out loud before it ships.
 - **The mobile nav button still says "menu."** With no food menu on the site, that label misleads.
+
+## Drinks carousel (home page)
+
+| Item | Where |
+|---|---|
+| Iced matcha pumpkin spice banana pudding description, written by us from the photo | `drinks.ts` → `FEATURED_DRINKS` |

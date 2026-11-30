@@ -65,11 +65,7 @@ export interface FeaturedDrink {
   /** Tracked micro-label under the name: '0.3 l · on ice'. */
   eyebrow: string;
   description?: string;
-  /** Small print under the description, e.g. the caffeine note. */
-  note?: string;
-  /** Optional badge: 'popular'. */
-  tag?: string;
-  /** Cut-out-style photo on a white backdrop, 8:9. */
+  /** Cut-out photo on a transparent ground (WebP with alpha), cropped to the glass. */
   src: string;
   alt: string;
 }
