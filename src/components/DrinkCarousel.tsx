@@ -87,21 +87,27 @@ export default function DrinkCarousel() {
       window.clearTimeout(idle);
       settle();
     };
-    // Recentre on the current drink without animating (first paint, resize).
-    const recentre = () => {
+    // Recentre on the current drink without animating, but only when the
+    // track's WIDTH changes. Not window 'resize': on phones that fires on every
+    // vertical scroll as the address bar shows and hides, and recentring then
+    // yanks the track sideways mid-gesture.
+    let width = track.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (track.clientWidth === width) return;
+      width = track.clientWidth;
       const i = N + (nearest() % N);
       track.scrollLeft = leftFor(i);
       setPos(i);
-    };
+    });
 
     track.scrollLeft = leftFor(N);
     track.addEventListener('scroll', onScroll, { passive: true });
     track.addEventListener('scrollend', onScrollEnd);
-    window.addEventListener('resize', recentre);
+    ro.observe(track);
     return () => {
       track.removeEventListener('scroll', onScroll);
       track.removeEventListener('scrollend', onScrollEnd);
-      window.removeEventListener('resize', recentre);
+      ro.disconnect();
       cancelAnimationFrame(frame);
       window.clearTimeout(idle);
     };
@@ -158,11 +164,11 @@ export default function DrinkCarousel() {
               <div className="relative mx-auto mt-4 aspect-[4/5] w-[min(380px,70vw)]">
                 <div
                   aria-hidden
-                  className="absolute inset-[10%_6%_14%] rounded-full bg-[radial-gradient(closest-side,rgba(79,107,51,0.18),rgba(79,107,51,0.07)_62%,transparent)] blur-[20px]"
+                  className="absolute inset-[10%_6%_14%] rounded-full bg-[radial-gradient(closest-side,rgba(79,107,51,0.18),rgba(79,107,51,0.07)_62%,transparent)]"
                 />
                 <div
                   aria-hidden
-                  className="absolute bottom-[4%] left-1/2 h-[8%] w-[58%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(42,30,22,0.34),rgba(42,30,22,0.12)_60%,transparent)] blur-[5px]"
+                  className="absolute bottom-[4%] left-1/2 h-[8%] w-[58%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(42,30,22,0.34),rgba(42,30,22,0.12)_60%,transparent)]"
                 />
                 <div className="absolute inset-x-[10%] bottom-[7%] top-[6%]">
                   <Image
