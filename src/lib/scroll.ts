@@ -17,11 +17,34 @@ const passes = new Set<ScrollPass>();
 let frame = 0;
 let listening = false;
 
+// The viewport height, re-read only when the width changes. On phones the
+// browser toolbar grows and shrinks as you scroll, and innerHeight with it;
+// feeding that to the passes moved every scroll-driven element at once, so the
+// page visibly jumped each time the toolbar came or went.
+let stableW = 0;
+let stableH = 0;
+
 function runAll() {
   frame = 0;
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  passes.forEach((pass) => pass(vw, vh));
+  if (vw !== stableW || !stableH) {
+    stableW = vw;
+    stableH = window.innerHeight;
+  }
+  passes.forEach((pass) => pass(vw, stableH));
+}
+
+/**
+ * Phones and tablets. Their scrolling runs off the main thread, so anything a
+ * scroll handler moves trails the page and catches up a frame later — it reads
+ * as jitter. Scrubbed effects are dropped or made one-shot there.
+ */
+export function isTouch(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches
+  );
 }
 
 function schedule() {

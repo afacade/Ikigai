@@ -442,6 +442,24 @@
   will-change: transform;
 }
 
+/* Touch screens: no parallax, and each reveal plays once as a transition (see
+   MotionRoot). Script-driven transforms trail native touch scrolling. */
+@media (hover: none) and (pointer: coarse) {
+  [data-speed] {
+    will-change: auto;
+    transform: none !important;
+  }
+}
+.touch-motion [data-reveal] {
+  transition:
+    opacity 0.7s var(--ease-settle),
+    transform 0.7s var(--ease-settle);
+}
+.touch-motion [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
 /* ----------------------------------------------------- newsletter field
    An underline field on cream: a 1.5px resting baseline (Tailwind) so it reads
    as an input, and a focus-within state that wipes a 2px matcha line in along

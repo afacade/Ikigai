@@ -1,17 +1,53 @@
 'use client';
 
-import { clamp, easeOutCubic, useScrollPass } from '@/lib/scroll';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { clamp, easeOutCubic, isTouch, prefersReducedMotion, useScrollPass } from '@/lib/scroll';
 
 /**
- * The two page-wide scroll effects: scrubbed reveals and parallax.
+ * The two page-wide scroll effects: reveals and parallax.
  *
- * Both are driven by position rather than triggered once, so scrolling back up
- * plays them backwards. Mounted once in the layout; it renders nothing.
+ * With a mouse or trackpad both are driven by position rather than triggered
+ * once, so scrolling back up plays them backwards.
+ *
+ * On touch screens the page scrolls on the compositor, ahead of any script, so
+ * transforms written per scroll event lag and snap. There, parallax is off and
+ * each reveal plays once as a CSS transition when it comes into view.
+ * Mounted once in the layout; it renders nothing.
  */
 const offsets = new WeakMap<Element, number>();
 
 export default function MotionRoot() {
+  const pathname = usePathname();
+
+  // Touch: one-shot reveals. Re-run per route so new pages get observed.
+  useEffect(() => {
+    if (!isTouch() || prefersReducedMotion()) return;
+    const root = document.documentElement;
+    root.classList.add('touch-motion');
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          const step = parseFloat(el.dataset.reveal || '0') || 0;
+          el.style.transitionDelay = `${step * 70}ms`;
+          el.classList.add('is-revealed');
+          io.unobserve(el);
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    document
+      .querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)')
+      .forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+
   useScrollPass((_vw, vh) => {
+    if (isTouch()) return;
+
     document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => {
       const parent = el.parentElement;
       if (!parent) return;
