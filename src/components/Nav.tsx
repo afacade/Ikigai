@@ -58,13 +58,19 @@ export default function Nav() {
         onPhoto = reduced ? !past : easeInOutQuad(p) > 0.6;
       }
 
+      // Write only when the state changes: restyling a fixed bar on every
+      // scroll frame forces a recalc each time. No backdrop blur either — it
+      // re-blurs whatever scrolls underneath, every frame, and at 94% opacity
+      // it barely showed.
+      const state = past ? 'past' : onPhoto ? 'photo' : 'paper';
+      if (el.dataset.state === state) return;
+      el.dataset.state = state;
       el.style.background = past ? 'var(--nav-scrolled)' : 'transparent';
       el.style.color = past
         ? 'var(--color-matcha-deep)'
         : onPhoto
           ? 'var(--color-cream)'
           : 'var(--color-matcha-deep)';
-      el.style.backdropFilter = past ? 'blur(10px)' : 'none';
       el.style.boxShadow = past ? 'var(--shadow-nav)' : 'none';
     },
     { ignoreReducedMotion: true },

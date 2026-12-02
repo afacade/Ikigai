@@ -82,15 +82,25 @@
   body {
     margin: 0;
     /* Warm off-white paper: a faint fibrous grain over cream, so the page reads
-       like a sheet of paper rather than a flat white screen. The SVG grain tiles
-       and is fixed to the viewport so it never swims against the scroll. */
+       like a sheet of paper rather than a flat white screen. The grain lives on
+       a fixed layer of its own (below) rather than `background-attachment:
+       fixed`, which repainted the SVG noise filter on every scroll frame. */
     background-color: var(--color-paper-bg);
-    background-image: var(--paper-grain);
-    background-repeat: repeat;
-    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  /* Painted once, then moved by the compositor: it never swims and never
+     repaints. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--paper-grain);
+    background-repeat: repeat;
+    transform: translateZ(0);
   }
   ::selection {
     background: var(--color-matcha-light);
@@ -448,6 +458,11 @@
   [data-speed] {
     will-change: auto;
     transform: none !important;
+  }
+  /* The always-on float on five masked photos costs frames mid-scroll. */
+  /* !important: the .bubble-float rule further down would otherwise win. */
+  .bubble-float {
+    animation: none !important;
   }
 }
 .touch-motion [data-reveal] {

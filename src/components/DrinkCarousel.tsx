@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import Image from '@/components/Img';
 import { FEATURED_DRINKS } from '@/content/drinks';
 
@@ -8,120 +8,109 @@ import { FEATURED_DRINKS } from '@/content/drinks';
  * Home page: one drink at a time, the glass standing in a soft halo with its
  * name set big above it, menu-card style.
  *
- * A native scroll-snap track does the swiping. To loop, the list is rendered
- * three times; we live in the middle copy, and whenever a scroll settles in
- * one of the outer copies we jump by exactly one copy's width back into the
- * middle. The copies are identical, so the jump is invisible and the track
- * runs on forever in both directions.
+ * Not a scroll container. An earlier version used a native scroll-snap strip
+ * and looped by jumping scrollLeft; on iPhones a vertical swipe across it also
+ * nudged the strip sideways, the snap pulled it back and the loop jump could
+ * land mid-gesture, so the section jittered while you scrolled the page.
+ *
+ * Now the slides are stacked in one grid cell and placed with transforms.
+ * `touch-action: pan-y` leaves vertical swipes entirely to the page; only a
+ * clearly horizontal drag moves the carousel. Each slide sits at the copy of
+ * its index nearest the current one, so the loop needs no duplicates: a slide
+ * that has to wrap round does so off-screen, without a transition.
  *
  * The photos are cut out (transparent WebP), so the halo and the contact
  * shadow under the glass are drawn here rather than baked into the image.
  */
 const N = FEATURED_DRINKS.length;
-const SLIDES = [...FEATURED_DRINKS, ...FEATURED_DRINKS, ...FEATURED_DRINKS];
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 export default function DrinkCarousel() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  // Physical index into SLIDES; the drink shown is pos % N.
-  const [pos, setPos] = useState(N);
-  const active = pos % N;
+  // Unbounded position; the drink shown is mod(index, N).
+  const [index, setIndex] = useState(0);
+  const [drag, setDrag] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const active = mod(index, N);
 
-  const slideAt = (i: number) => trackRef.current?.children[i] as HTMLElement | undefined;
+  // Where each slide sat last render, so a tie (exactly N/2 away) keeps its side.
+  const placed = useRef<number[]>(FEATURED_DRINKS.map((_, i) => i));
+  const gesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    t: number;
+    axis: 'x' | 'y' | null;
+  } | null>(null);
+  const suppressClick = useRef(false);
 
-  const leftFor = (i: number) => {
-    const track = trackRef.current;
-    const slide = slideAt(i);
-    if (!track || !slide) return 0;
-    return slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
+  const go = useCallback((delta: number) => setIndex((i) => i + delta), []);
+
+  // Shortest way round to drink i.
+  const goToDrink = (i: number) => {
+    let d = mod(i - index, N);
+    if (d > N / 2) d -= N;
+    go(d);
   };
 
-  const goTo = useCallback((i: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({ left: leftFor(i), behavior: reduce ? 'auto' : 'smooth' });
-  }, []);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: null };
+  };
 
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const nearest = () => {
-      const centre = track.scrollLeft + track.clientWidth / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      for (let i = 0; i < track.children.length; i++) {
-        const s = track.children[i] as HTMLElement;
-        const d = Math.abs(s.offsetLeft + s.clientWidth / 2 - centre);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
+  const onPointerMove = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (!g.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (g.axis === 'y') {
+        gesture.current = null;
+        return;
       }
-      return best;
-    };
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    setDrag(dx);
+  };
 
-    // Once the scroll has come to rest, wrap from an outer copy to the middle.
-    const settle = () => {
-      const i = nearest();
-      if (i < N || i >= 2 * N) {
-        const target = i < N ? i + N : i - N;
-        track.scrollLeft += leftFor(target) - leftFor(i);
-        setPos(target);
-      }
-    };
-
-    let frame = 0;
-    let idle = 0;
-    const onScroll = () => {
-      if (!frame)
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          setPos(nearest());
-        });
-      // scrollend where the browser has it; a short idle timer everywhere else.
-      window.clearTimeout(idle);
-      idle = window.setTimeout(settle, 140);
-    };
-    const onScrollEnd = () => {
-      window.clearTimeout(idle);
-      settle();
-    };
-    // Recentre on the current drink without animating, but only when the
-    // track's WIDTH changes. Not window 'resize': on phones that fires on every
-    // vertical scroll as the address bar shows and hides, and recentring then
-    // yanks the track sideways mid-gesture.
-    let width = track.clientWidth;
-    const ro = new ResizeObserver(() => {
-      if (track.clientWidth === width) return;
-      width = track.clientWidth;
-      const i = N + (nearest() % N);
-      track.scrollLeft = leftFor(i);
-      setPos(i);
-    });
-
-    track.scrollLeft = leftFor(N);
-    track.addEventListener('scroll', onScroll, { passive: true });
-    track.addEventListener('scrollend', onScrollEnd);
-    ro.observe(track);
-    return () => {
-      track.removeEventListener('scroll', onScroll);
-      track.removeEventListener('scrollend', onScrollEnd);
-      ro.disconnect();
-      cancelAnimationFrame(frame);
-      window.clearTimeout(idle);
-    };
-  }, []);
+  const endGesture = (e: React.PointerEvent, cancelled: boolean) => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g || g.id !== e.pointerId || g.axis !== 'x') return;
+    const dx = e.clientX - g.x;
+    const fast = e.timeStamp - g.t < 280 && Math.abs(dx) > 24;
+    if (!cancelled && (Math.abs(dx) > 60 || fast)) go(dx < 0 ? 1 : -1);
+    suppressClick.current = Math.abs(dx) > 8;
+    setDrag(0);
+    setDragging(false);
+  };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      goTo(pos + 1);
+      go(1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      goTo(pos - 1);
+      go(-1);
     }
   };
+
+  // Each slide's position relative to the current one, in slide widths.
+  const offsets = FEATURED_DRINKS.map((_, i) => {
+    let p = index + mod(i - index, N);
+    if (p - index > N / 2) p -= N;
+    // Exactly half way round: stay on the side it was on, so it slides out
+    // instead of jumping across.
+    if (p - index === N / 2 && placed.current[i] === p - N) p -= N;
+    return p;
+  });
+  // A slide that wrapped to the other end moves there without a transition.
+  const jumped = offsets.map((p, i) => Math.abs(p - placed.current[i]) >= N);
+  useLayoutEffect(() => {
+    placed.current = offsets;
+  });
 
   const arrow =
     'grid size-11 place-items-center rounded-full text-matcha-deep shadow-[inset_0_0_0_1px_var(--hairline-cream)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-matcha-deep)]';
@@ -133,24 +122,37 @@ export default function DrinkCarousel() {
       className="bg-cream pt-[clamp(80px,10vw,140px)] text-matcha-deep"
     >
       <div
-        ref={trackRef}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] focus-visible:outline-offset-[-2px] [&::-webkit-scrollbar]:hidden"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(e) => endGesture(e, false)}
+        onPointerCancel={(e) => endGesture(e, true)}
+        className="grid touch-pan-y select-none overflow-hidden focus-visible:outline-offset-[-2px]"
       >
-        {SLIDES.map((d, i) => {
-          const isActive = i % N === active;
-          const isCopy = i < N || i >= 2 * N;
+        {FEATURED_DRINKS.map((d, i) => {
+          const rel = offsets[i] - index;
+          const isActive = i === active;
+          const animate = !dragging && !jumped[i];
           return (
             <article
-              key={i}
-              aria-roledescription={isCopy ? undefined : 'slide'}
-              aria-label={isCopy ? undefined : `${(i % N) + 1} of ${N}`}
-              aria-hidden={isCopy || !isActive}
-              onClick={() => i !== pos && goTo(i)}
-              className={`w-[min(520px,78vw)] shrink-0 snap-center text-center transition-opacity duration-500 ease-[var(--ease-settle)] motion-reduce:transition-none ${
-                isActive ? 'opacity-100' : 'cursor-pointer opacity-30'
-              }`}
+              key={d.src}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${N}`}
+              aria-hidden={!isActive}
+              onClick={() => {
+                if (suppressClick.current) {
+                  suppressClick.current = false;
+                  return;
+                }
+                if (rel !== 0) go(rel);
+              }}
+              style={{ transform: `translate3d(calc(${rel * 100}% + ${drag}px), 0, 0)` }}
+              className={`w-[min(520px,78vw)] justify-self-center text-center [grid-area:1/1] ${
+                animate
+                  ? 'transition-[transform,opacity] duration-500 ease-[var(--ease-settle)] motion-reduce:transition-none'
+                  : ''
+              } ${isActive ? 'opacity-100' : 'cursor-pointer opacity-30'}`}
             >
               <h3 className="m-0 font-serif font-normal leading-[0.92] [font-size:clamp(46px,6vw,80px)] [text-wrap:balance]">
                 {d.name}
@@ -173,13 +175,14 @@ export default function DrinkCarousel() {
                 <div className="absolute inset-x-[10%] bottom-[7%] top-[6%]">
                   <Image
                     src={d.src}
-                    alt={isCopy ? '' : d.alt}
+                    alt={d.alt}
                     fill
+                    draggable={false}
                     // Already small, cut-out WebPs: serve them as they are, the
                     // way the Pages build does, instead of re-encoding.
                     unoptimized
                     sizes="(max-width: 700px) 56vw, 304px"
-                    className="object-contain object-bottom"
+                    className="pointer-events-none object-contain object-bottom"
                   />
                 </div>
               </div>
@@ -195,7 +198,7 @@ export default function DrinkCarousel() {
       </div>
 
       <div className="mt-10 flex items-center justify-center gap-6 px-5">
-        <button type="button" onClick={() => goTo(pos - 1)} aria-label="previous drink" className={arrow}>
+        <button type="button" onClick={() => go(-1)} aria-label="previous drink" className={arrow}>
           <span aria-hidden>←</span>
         </button>
         <div className="flex gap-2.5">
@@ -203,7 +206,7 @@ export default function DrinkCarousel() {
             <button
               key={d.src}
               type="button"
-              onClick={() => goTo(N + i)}
+              onClick={() => goToDrink(i)}
               aria-label={`${d.name} ${d.accent}`}
               aria-current={i === active}
               className="grid size-6 place-items-center"
@@ -216,7 +219,7 @@ export default function DrinkCarousel() {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => goTo(pos + 1)} aria-label="next drink" className={arrow}>
+        <button type="button" onClick={() => go(1)} aria-label="next drink" className={arrow}>
           <span aria-hidden>→</span>
         </button>
       </div>
