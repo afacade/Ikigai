@@ -28,10 +28,7 @@ export default function Visit() {
         </div>
 
         <div className="px-[var(--column-x)] py-[clamp(72px,9vw,140px)]">
-          <div data-reveal className="t-wordmark-md">
-            ikigai
-          </div>
-          <h2 data-reveal className="t-h2-visit mt-7">
+          <h2 data-reveal className="t-h2-visit">
             this is more than a café.
             <br />
             <span className="italic">it is a room you can settle into.</span>
@@ -40,11 +37,6 @@ export default function Visit() {
           <div data-reveal className="t-eyebrow mt-12">
             where to find us
           </div>
-          <p data-reveal className="t-body-visit m-0 mt-[18px] max-w-[460px]">
-            we are a few minutes from stadtmitte, and you can walk in any day of the week without
-            booking.
-          </p>
-
           <div data-reveal className="t-editorial mt-6 flex flex-wrap gap-x-8 gap-y-3">
             <a
               href={SITE.maps}

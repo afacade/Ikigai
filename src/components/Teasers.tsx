@@ -12,19 +12,16 @@ const TEASERS = [
   {
     href: '/our-matcha',
     label: 'our matcha',
-    line: 'it all comes from one farm in uji, and we whisk every bowl by hand.',
     photo: DRINKS_PHOTO,
   },
   {
     href: '/events',
     label: 'events',
-    line: 'we run workshops and two clubs most weeks, plus the odd pop-up.',
     photo: { src: EVENTS[1].src, alt: EVENTS[1].alt },
   },
   {
     href: '/book-us',
     label: 'book us',
-    line: 'you can take the whole room for an evening, whatever you want to put in it.',
     photo: HOST_PHOTOS[0],
   },
 ];
@@ -50,7 +47,6 @@ export default function Teasers() {
                 →
               </span>
             </div>
-            <p className="t-body-sm m-0 mt-2 max-w-[34ch] text-matcha-text-2">{t.line}</p>
           </Link>
         ))}
       </div>

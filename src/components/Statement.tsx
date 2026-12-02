@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 /** "come for the matcha." — the centred statement that names the place. */
 export default function Statement() {
   return (
@@ -18,20 +16,6 @@ export default function Statement() {
       <h2 data-reveal className="t-h2 mx-auto mt-6 max-w-[1100px]">
         come for the matcha. most people end up staying for the room.
       </h2>
-
-      <p data-reveal className="t-body-lg mx-auto mt-7 max-w-[560px]">
-        the matcha is stone-ground and the table is long enough that you will end up next to
-        someone. whoever you are, pull up a chair.
-      </p>
-
-      <div data-reveal className="mt-10 flex flex-wrap justify-center gap-[14px]">
-        <Link href="/our-matcha" className="pill pill-filled t-button-label">
-          our matcha
-        </Link>
-        <Link href="/events" className="pill pill-outline t-button-label">
-          events
-        </Link>
-      </div>
     </section>
   );
 }

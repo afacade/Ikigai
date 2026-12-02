@@ -130,7 +130,7 @@ export default function DrinkCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label="drinks"
-      className="bg-cream pb-[clamp(80px,10vw,140px)] text-matcha-deep"
+      className="bg-cream pt-[clamp(80px,10vw,140px)] text-matcha-deep"
     >
       <div
         ref={trackRef}
@@ -175,6 +175,9 @@ export default function DrinkCarousel() {
                     src={d.src}
                     alt={isCopy ? '' : d.alt}
                     fill
+                    // Already small, cut-out WebPs: serve them as they are, the
+                    // way the Pages build does, instead of re-encoding.
+                    unoptimized
                     sizes="(max-width: 700px) 56vw, 304px"
                     className="object-contain object-bottom"
                   />

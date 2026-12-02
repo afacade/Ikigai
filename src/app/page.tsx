@@ -1,4 +1,4 @@
-import ShopWindowHero from '@/components/ShopWindowHero';
+import DoorwayHero from '@/components/DoorwayHero';
 import IntroCircles from '@/components/IntroCircles';
 import Statement from '@/components/Statement';
 import DrinkCarousel from '@/components/DrinkCarousel';
@@ -8,10 +8,10 @@ import Visit from '@/components/Visit';
 export default function Home() {
   return (
     <>
-      <ShopWindowHero />
+      <DoorwayHero />
       <IntroCircles />
-      <Statement />
       <DrinkCarousel />
+      <Statement />
       <Teasers />
       <Visit />
     </>

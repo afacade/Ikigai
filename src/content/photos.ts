@@ -17,6 +17,12 @@ export const DOORWAY: Photo = {
   alt: 'inside the tea bar: plants, the counter and wooden tables in warm light',
 };
 
+/** The door hero's photograph: the Pexels shot it used before the store photo. */
+export const HERO_PHOTO: Photo = {
+  src: pexels(28947779),
+  alt: 'the view in through the entrance of the tea bar, warm interior light',
+};
+
 /** The five feathered circles, in document order with their parallax speeds. */
 export const INTRO_CIRCLES: (Photo & {
   /** left / top as a % of the section. */
